@@ -203,7 +203,9 @@ def validate_uneven_dtensor(dtensor: DTensor) -> None:
     )
 
 
-def filter_unflattened_state_dict(state_dict, key_chain=[], visit_condition=lambda x: False):
+def filter_unflattened_state_dict(state_dict, key_chain=None, visit_condition=lambda x: False):
+    if key_chain is None:
+        key_chain = []
     """
     Recursively traverses an unflattened state_dict and collects keys
     of items that meet the visit_condition. The keys are returned as lists
@@ -222,7 +224,9 @@ def filter_unflattened_state_dict(state_dict, key_chain=[], visit_condition=lamb
     return visit_items
 
 
-def get_unflattened_state_dict(state_dict, key_chain=[]):
+def get_unflattened_state_dict(state_dict, key_chain=None):
+    if key_chain is None:
+        key_chain = []
     """Get a value from an unflattened state_dict at the specified key chain."""
     current = state_dict
     for key in key_chain:
