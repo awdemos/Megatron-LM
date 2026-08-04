@@ -3,6 +3,7 @@
 """Megatron arguments."""
 
 import argparse
+import ast
 import dataclasses
 import json
 import os
@@ -242,14 +243,35 @@ def validate_model_config_args_from_heterogeneous_config(args):
         )
 
 def _eval_pattern(pattern):
-    """ Validate and evaluate a string containing a Python list expression """
+    """Validate and evaluate a string containing a Python list expression.
+
+    The allowed syntax is restricted to integer lists/tuples and the ``+`` / ``*``
+    operators used for concatenation and repetition, e.g.
+    ``"([0]*3+[1]*1)*3"``. Evaluation runs with no builtins or globals.
+    """
     assert isinstance(pattern, str)
 
     # validate input, only allow comma, digits, [, ], (, ), +, and *
     if bool(re.compile(r'[^,\d\[\]\(\)\+\*]').search(pattern)):
         raise ValueError(f"Invalid pattern: {pattern}")
 
-    return eval(pattern)
+    node = ast.parse(pattern, mode='eval')
+
+    def _allowed(n):
+        if isinstance(n, ast.Expression):
+            return _allowed(n.body)
+        if isinstance(n, (ast.List, ast.Tuple)):
+            return all(_allowed(elt) for elt in n.elts)
+        if isinstance(n, ast.Constant) and isinstance(n.value, int):
+            return True
+        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Mult)):
+            return _allowed(n.left) and _allowed(n.right)
+        return False
+
+    if not _allowed(node):
+        raise ValueError(f"Invalid pattern: {pattern}")
+
+    return eval(compile(node, '<pattern>', 'eval'), {"__builtins__": {}}, {})
 
 
 def _parse_cuda_graph_modules_arg(scope):

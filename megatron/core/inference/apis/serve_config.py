@@ -13,8 +13,11 @@ class ServeConfig:
     ``MegatronLLM`` / ``MegatronAsyncLLM`` constructor.
     """
 
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     """HTTP bind host for the OpenAI-compatible frontend.
+
+    Defaults to loopback for safer local-only serving. Set to ``"0.0.0.0"``
+    when the frontend must accept external connections.
 
     Distinct from the ``MegatronLLM`` / ``MegatronAsyncLLM`` constructor's
     ``coordinator_host`` argument: ``coordinator_host`` is the internal/routable

@@ -82,6 +82,9 @@ def add_text_generate_args(parser):
     """Adds text generation arguments to parser."""
     group = parser.add_argument_group(title='text generation')
     group.add_argument(
+        "--host", type=str, default="127.0.0.1", help='host for text generation server to bind to'
+    )
+    group.add_argument(
         "--port", type=int, default=5000, help='port for text generation server to run on'
     )
     group.add_argument("--temperature", type=float, default=1.0, help='Sampling temperature.')
@@ -176,7 +179,7 @@ def main(model_type: str = "gpt"):
         and mpu.get_expert_model_parallel_rank() == 0
     ):
         server = MegatronServer(inference_engine, args)
-        server.run("0.0.0.0", port=args.port)
+        server.run(args.host, port=args.port)
 
     while True:
         choice = torch.tensor(1, dtype=torch.long, device='cuda')

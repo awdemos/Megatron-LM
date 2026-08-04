@@ -68,7 +68,7 @@ async def _run_text_gen_server(
                 hostname = socket.gethostname()
             except Exception as e:
                 logger.warning(f"Could not get hostname: {e}")
-                hostname = "0.0.0.0"
+                hostname = "127.0.0.1"
 
         app = Quart(__name__)
 
